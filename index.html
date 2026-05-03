@@ -125,16 +125,7 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- ④ Text overlay — appears when scrolled 50% into hero section -->
-    <div id="noi-hero-overlay" style="position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;">
-      <div style="text-align:center;color:#fff;padding:0 24px">
-        <p style="font-size:10px;letter-spacing:.35em;opacity:.6;margin-bottom:14px;text-transform:uppercase">Since 1990 — Wakayama</p>
-        <p style="font-size:clamp(28px,5.5vw,64px);font-weight:900;letter-spacing:-.04em;line-height:1.15">地域とともに、<br>30年以上。</p>
-        <p style="font-size:14px;opacity:.65;margin-top:18px;letter-spacing:-.005em;line-height:1.9">みなべ町の環境を守り続けてきた、確かな実績</p>
-      </div>
-    </div>
-
-    <!-- ⑤ Scroll indicator -->
+    <!-- ④ Scroll indicator -->
     <div id="noi-scroll-ind" style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:rgba(255,255,255,.5);font-size:10px;gap:8px;z-index:20;letter-spacing:.18em">
       <span>SCROLL</span>
       <div style="width:1px;height:44px;background:rgba(255,255,255,.35);animation:scrollBounce 2s ease-in-out infinite;transform-origin:top"></div>
@@ -367,13 +358,20 @@ gsap.to('#noi-hero-bg', {
   }
 });
 
-// ② Hero content: fade-up on page load
-gsap.from('#noi-hero-content', {
-  opacity: 0,
-  y: 44,
-  duration: 1.4,
-  ease: 'cubic-bezier(0.65, 0, 0.35, 1)',
-  delay: 0.2,
+// ② Hero content: ページ表示時は非表示 → スクロールで出現
+gsap.set('#noi-hero-content', { opacity: 0, y: 44 });
+ScrollTrigger.create({
+  trigger: '#noi-hero-outer',
+  start: '6% top',
+  once: true,
+  onEnter: () => {
+    gsap.to('#noi-hero-content', {
+      opacity: 1,
+      y: 0,
+      duration: 1.3,
+      ease: 'cubic-bezier(0.65, 0, 0.35, 1)',
+    });
+  }
 });
 
 // ③ Scroll indicator fades out as user scrolls
@@ -387,22 +385,7 @@ gsap.to('#noi-scroll-ind', {
   }
 });
 
-// ④ Text overlay fades in at ~50% scroll through hero
-gsap.fromTo('#noi-hero-overlay',
-  { opacity: 0, y: 36 },
-  {
-    opacity: 1, y: 0,
-    ease: 'cubic-bezier(0.65, 0, 0.35, 1)',
-    scrollTrigger: {
-      trigger: '#noi-hero-outer',
-      start: '42% top',
-      end: '60% top',
-      scrub: 1.2,
-    }
-  }
-);
-
-// ⑤ Section reveal animations (stagger with spring-like easing)
+// ④ Section reveal animations (stagger with spring-like easing)
 gsap.utils.toArray('.noi-reveal').forEach((el, i) => {
   gsap.to(el, {
     opacity: 1,
